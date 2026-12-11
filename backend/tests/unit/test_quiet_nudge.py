@@ -9,6 +9,8 @@ from fancall.agent.quiet_nudge import QuietNudger
 from fancall.prompts import QUIET_NUDGE_INSTRUCTIONS, QUIET_NUDGE_USER_INPUT
 
 QUIET = 0.01
+# Wait after the fan stops talking, standing in for the speech recognizer
+FAN_TURN_WAIT = 0.05
 
 
 class FakeSession:
@@ -22,7 +24,12 @@ class FakeSession:
 
 
 def make_nudger(session: FakeSession, max_in_row: int = 2) -> QuietNudger:
-    return QuietNudger(session, quiet_seconds=QUIET, max_in_row=max_in_row)
+    return QuietNudger(
+        session,
+        quiet_seconds=QUIET,
+        max_in_row=max_in_row,
+        fan_turn_wait_seconds=FAN_TURN_WAIT,
+    )
 
 
 class QuietNudgerTest(unittest.IsolatedAsyncioTestCase):
@@ -111,9 +118,33 @@ class QuietNudgerTest(unittest.IsolatedAsyncioTestCase):
         nudger.on_agent_state("listening")
         nudger.on_user_state("speaking")
         nudger.on_user_state("listening")
-        await asyncio.sleep(QUIET * 5)
+        await asyncio.sleep(FAN_TURN_WAIT * 2)
 
         self.assertEqual(len(session.replies), 1)
+
+    async def test_does_not_cut_in_while_fan_turn_may_continue(self):
+        session = FakeSession()
+        nudger = make_nudger(session)
+
+        nudger.on_agent_state("listening")
+        nudger.on_user_state("speaking")
+        # 팬이 말하다 잠깐 쉼: 말 끝 판단을 기다리는 동안은 먼저 말하지 않는다
+        nudger.on_user_state("listening")
+        await asyncio.sleep(QUIET * 2)
+
+        self.assertEqual(session.replies, [])
+
+    async def test_agent_reply_cancels_the_fan_turn_wait(self):
+        session = FakeSession()
+        nudger = make_nudger(session)
+
+        nudger.on_agent_state("listening")
+        nudger.on_user_state("speaking")
+        nudger.on_user_state("listening")
+        nudger.on_agent_state("thinking")
+        await asyncio.sleep(FAN_TURN_WAIT * 2)
+
+        self.assertEqual(session.replies, [])
 
     async def test_zero_max_disables_nudges(self):
         session = FakeSession()
