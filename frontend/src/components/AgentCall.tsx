@@ -389,8 +389,8 @@ export function AgentCall({
         </span>
       </div>
 
-      {/* Voice bars when the call is voice-only */}
-      {audioTrack && !agentVideoTrack && (
+      {/* Voice bars when the call is voice-only (clips already show the idol) */}
+      {audioTrack && !agentVideoTrack && !clipGraph && (
         <div className="absolute inset-x-0 bottom-64 z-10 flex h-24 items-center justify-center">
           <BarVisualizer
             state={state}
