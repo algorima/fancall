@@ -73,8 +73,11 @@ export type VideoRegion = z.infer<typeof videoRegionSchema>;
 export const contactSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  /** Profile photo: contacts list, contact card and the calling screens */
-  photoUrl: z.string().min(1),
+  /**
+   * Profile photo: contacts list, contact card and the calling screens.
+   * Missing on a fresh checkout, where the screens show an empty circle.
+   */
+  photoUrl: z.string().min(1).nullish(),
   /** Still the avatar is animated from, shown once the call connects */
   callPhotoUrl: z.string().min(1).nullish(),
   avatarId: z.string().nullish(),

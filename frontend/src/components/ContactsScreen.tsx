@@ -99,14 +99,16 @@ export function ContactsScreen({ contacts, onSelect }: ContactsScreenProps) {
                     className="flex w-full items-center gap-3 pl-4 text-left transition-colors active:bg-base-content/10"
                   >
                     <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-base-content/10">
-                      <Image
-                        src={contact.photoUrl}
-                        alt=""
-                        fill
-                        sizes="40px"
-                        // Center the face of a tall video-call photo
-                        className="object-cover object-[50%_40%]"
-                      />
+                      {contact.photoUrl && (
+                        <Image
+                          src={contact.photoUrl}
+                          alt=""
+                          fill
+                          sizes="40px"
+                          // Center the face of a tall video-call photo
+                          className="object-cover object-[50%_40%]"
+                        />
+                      )}
                     </span>
                     <span className="flex-1 border-b border-base-content/15 py-3 pr-8 text-body-l font-semibold">
                       {contact.name}

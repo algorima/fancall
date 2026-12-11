@@ -21,7 +21,10 @@ export default function FancallRoomPage() {
   const { i18n, t } = useTranslation();
   const contactId = useSearchParams().get("contact");
   const contacts = useContacts(t("room.agentName", { ns: FANCALL_NS }));
-  const contact = contacts?.find((c) => c.id === contactId) ?? contacts?.[0];
+  // No ?contact= (e.g. an /incoming call) keeps the default caller from env
+  const contact = contactId
+    ? contacts?.find((c) => c.id === contactId)
+    : undefined;
   const liveRoomId = Array.isArray(params.liveRoomId)
     ? params.liveRoomId[0]
     : params.liveRoomId;
