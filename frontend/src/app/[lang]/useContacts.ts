@@ -10,18 +10,17 @@ import { type Contact, contactListSchema } from "@/schemas";
  */
 const CONTACTS_URL = "/contacts.local.json";
 
-/** Single contact from the env vars used before the contacts list existed */
-const envContact = (fallbackName: string): Contact[] => {
-  const photoUrl = process.env.NEXT_PUBLIC_FANCALL_AVATAR_URL;
-  if (!photoUrl) return [];
-  return [
-    {
-      id: "default",
-      name: process.env.NEXT_PUBLIC_FANCALL_DISPLAY_NAME || fallbackName,
-      photoUrl,
-    },
-  ];
-};
+/**
+ * Single contact from the env vars used before the contacts list existed.
+ * Always one contact, so a fresh checkout without the env vars can still call.
+ */
+const envContact = (fallbackName: string): Contact[] => [
+  {
+    id: "default",
+    name: process.env.NEXT_PUBLIC_FANCALL_DISPLAY_NAME || fallbackName,
+    photoUrl: process.env.NEXT_PUBLIC_FANCALL_AVATAR_URL || null,
+  },
+];
 
 const fetchContacts = async (fallbackName: string): Promise<Contact[]> => {
   const response = await fetch(CONTACTS_URL, { cache: "no-store" });

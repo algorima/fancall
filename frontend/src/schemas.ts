@@ -45,6 +45,7 @@ export type DispatchResponse = z.infer<typeof dispatchResponseSchema>;
 export interface AgentDispatchRequest {
   avatarId?: string | null;
   profilePictureUrl?: string | null;
+  /** ElevenLabs voice ID. A Fish Audio voice ID will fail TTS; omit to use the default voice. */
   voiceId?: string | null;
   systemPrompt?: string | null;
   /** Fan's app language (e.g. "en"); the idol greets in it before the fan speaks */
@@ -116,8 +117,11 @@ export type ClipGraph = z.infer<typeof clipGraphSchema>;
 export const contactSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  /** Profile photo: contacts list, contact card and the calling screens */
-  photoUrl: z.string().min(1),
+  /**
+   * Profile photo: contacts list, contact card and the calling screens.
+   * Missing on a fresh checkout, where the screens show an empty circle.
+   */
+  photoUrl: z.string().min(1).nullish(),
   /** Still the avatar is animated from, shown once the call connects */
   callPhotoUrl: z.string().min(1).nullish(),
   avatarId: z.string().nullish(),

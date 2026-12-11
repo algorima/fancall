@@ -50,9 +50,10 @@ export default function FancallContactsPage() {
           await repository.dispatchAgent(roomId, {
             avatarId: contact.avatarId,
             // Only remote images can be animated by the avatar provider
-            profilePictureUrl: callPhoto.startsWith("http") ? callPhoto : null,
+            profilePictureUrl: callPhoto?.startsWith("http") ? callPhoto : null,
             voiceId: contact.voiceId,
             systemPrompt: contact.systemPrompt,
+            language: i18n.language,
           });
           return roomId;
         })(),

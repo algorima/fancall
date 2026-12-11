@@ -9,7 +9,7 @@ keywords = ["kpop", "idol", "fancall", "livekit", "ai-companion", "video-call"]
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.13"
-aioia-core = "^2.3.0"
+aioia-core = ">=2.3.0,<4.0.0"
 fastapi = "^0.115.12"
 pydantic = {extras = ["email"], version = "^2.5.3"}
 pydantic-settings = "^2.1.0"
@@ -18,12 +18,10 @@ alembic = "^1.13.1"
 psycopg2-binary = "^2.9.9"
 python-dotenv = "^1.0.0"
 livekit-api = "^1.0.7"
-livekit-agents = {extras = ["openai", "elevenlabs", "images"], version = "^1.8.5"}
+livekit-agents = {extras = ["openai", "elevenlabs", "simli"], version = "^1.2.17"}
 sqlalchemy-mixins = "^2.0.5"
-httpx = "^0.28.1"
-pillow = "^10.0.0"
 pyhumps = "^3.8.0"
-openai = ">=1.0.0"
+openai = ">=2.8.0,<3"  # reasoning_effort "none" 은 2.8.0 부터
 
 [tool.poetry.group.dev.dependencies]
 black = "^24.0.0"

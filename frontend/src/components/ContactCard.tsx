@@ -58,14 +58,16 @@ export function ContactCard({
     <div className="relative flex size-full animate-fade-in flex-col overflow-y-auto bg-base-100 text-base-content">
       {/* Contact poster */}
       <div className="relative h-[62%] min-h-80 w-full shrink-0">
-        <Image
-          src={contact.photoUrl}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 640px) 36rem, 100vw"
-          className="object-cover object-top"
-        />
+        {contact.photoUrl && (
+          <Image
+            src={contact.photoUrl}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 640px) 36rem, 100vw"
+            className="object-cover object-top"
+          />
+        )}
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-base-100 via-base-100/50 to-transparent" />
         <button
           type="button"

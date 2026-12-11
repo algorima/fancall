@@ -7,10 +7,13 @@ import unittest
 from fancall.prompts import (
     CLOSING_INSTRUCTIONS,
     OPENING_INSTRUCTIONS,
+    PHONE_CALL_GUIDELINES,
+    PHONE_OPENING_INSTRUCTIONS,
     ROLE_PLAYING_GUIDELINES,
     VIDEO_CALL_GUIDELINES,
     WRAP_UP_INSTRUCTIONS,
     compose_instructions,
+    opening_user_input,
 )
 
 
@@ -50,6 +53,56 @@ class TestComposeInstructions(unittest.TestCase):
 
         self.assertEqual(result, VIDEO_CALL_GUIDELINES)
 
+    def test_video_call_excludes_phone_call_guidelines(self):
+        """Test video call mode does not tell the model it is on a phone"""
+        result = compose_instructions(
+            "persona", include_role_playing=False, include_video_call=True
+        )
+
+        self.assertNotIn(PHONE_CALL_GUIDELINES, result)
+
+    def test_phone_call_builds_on_video_call_guidelines(self):
+        """Test phone call keeps the fan call rhythm and adds phone rules after it"""
+        result = compose_instructions(
+            "persona", include_role_playing=False, include_phone_call=True
+        )
+
+        self.assertIn(VIDEO_CALL_GUIDELINES, result)
+        self.assertLess(
+            result.index(VIDEO_CALL_GUIDELINES), result.index(PHONE_CALL_GUIDELINES)
+        )
+        self.assertLess(result.index(PHONE_CALL_GUIDELINES), result.index("persona"))
+
+
+class TestPhoneCallGuidelines(unittest.TestCase):
+    """Tests for the content contract of phone call prompts"""
+
+    def test_phone_guidelines_say_fan_cannot_see_idol(self):
+        """Test phone guidelines override the video call face/screen rules"""
+        self.assertIn("볼 수 없다", PHONE_CALL_GUIDELINES)
+
+    def test_phone_opening_starts_like_a_phone_call(self):
+        """Test the phone opening greets like a phone call, not a video check"""
+        self.assertIn("여보세요", PHONE_OPENING_INSTRUCTIONS)
+        self.assertNotIn("잘 들려요", PHONE_OPENING_INSTRUCTIONS)
+
+    def test_phone_opening_follows_character_speech_style(self):
+        """Test the phone opening is generated in the persona's own speech style"""
+        self.assertIn("캐릭터 설정", PHONE_OPENING_INSTRUCTIONS)
+
+    def test_phone_guidelines_forbid_claiming_to_be_human(self):
+        """Test the model admits it is AI when asked"""
+        self.assertIn("사람이라고 말하지 않는다", PHONE_CALL_GUIDELINES)
+
+    def test_phone_guidelines_forbid_sales(self):
+        """Test phone calls carry no sales or promotion"""
+        self.assertIn("판매나 홍보를 하지 않는다", PHONE_CALL_GUIDELINES)
+
+    def test_phone_guidelines_give_crisis_lines(self):
+        """Test crisis talk gets the Korean and US hotlines"""
+        self.assertIn("109", PHONE_CALL_GUIDELINES)
+        self.assertIn("988", PHONE_CALL_GUIDELINES)
+
 
 class TestVideoCallGuidelines(unittest.TestCase):
     """Tests for the content contract of video call prompts"""
@@ -76,6 +129,27 @@ class TestVideoCallGuidelines(unittest.TestCase):
     def test_closing_forbids_new_questions(self):
         """Test goodbye instructions keep the model from opening a new topic"""
         self.assertIn("질문은 절대 하지 않는다", CLOSING_INSTRUCTIONS)
+
+
+class TestOpeningUserInput(unittest.TestCase):
+    """Test cases for opening_user_input"""
+
+    def test_names_language_when_known(self) -> None:
+        """The fan's app language is passed so the greeting matches it"""
+        self.assertIn("'en'", opening_user_input("en"))
+
+    def test_plain_stage_direction_without_language(self) -> None:
+        """Without a language the stage direction does not name one"""
+        self.assertEqual(
+            opening_user_input(None), "(The fan just picked up the video call.)"
+        )
+
+    def test_phone_call_stage_direction(self) -> None:
+        """A phone call is described as a phone call, not a video call"""
+        self.assertEqual(
+            opening_user_input(None, phone_call=True),
+            "(The fan just picked up the phone call.)",
+        )
 
 
 if __name__ == "__main__":
