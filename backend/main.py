@@ -11,6 +11,7 @@ Environment Variables:
     LIVEKIT_URL: LiveKit server URL
     LIVEKIT_API_KEY: LiveKit API key
     LIVEKIT_API_SECRET: LiveKit API secret
+    LIVEKIT_SIP_OUTBOUND_TRUNK_ID: LiveKit SIP outbound trunk ID (required only for phone calls)
     JWT_SECRET_KEY: JWT secret key (default: dev-secret for development)
     LOG_LEVEL: Logging level (default: INFO)
 """
@@ -36,7 +37,7 @@ from sqlalchemy.orm import sessionmaker
 
 from fancall.api.router import create_fancall_router
 from fancall.factories import LiveRoomRepositoryFactory
-from fancall.settings import LiveKitSettings
+from fancall.settings import CorsSettings, LiveKitSettings
 
 # Configure logging
 logging.basicConfig(
@@ -85,7 +86,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
+    allow_origins=CorsSettings().origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
